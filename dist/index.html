@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Vibe Code 1</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Jack Stein</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black: #0a0a0a;
+  --red: #C8102E;
+  --red-dark: #8B0000;
+  --white: #f5f2ed;
+  --gray: #1a1a1a;
+  --gray-mid: #2a2a2a;
+  --gray-light: #888;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* NOISE */
+.noise {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none; opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+
+/* CURSOR (desktop only) */
+.cursor-dot, .cursor-ring {
+  position: fixed; pointer-events: none; z-index: 9999;
+  border-radius: 50%; transform: translate(-50%, -50%);
+  display: none;
+}
+@media (hover: hover) {
+  .cursor-dot { display: block; width: 10px; height: 10px; background: var(--red); transition: transform 0.08s ease; }
+  .cursor-ring { display: block; width: 32px; height: 32px; border: 1px solid rgba(200,16,46,0.5); transition: all 0.18s ease; }
+  body { cursor: none; }
+  a, button { cursor: none; }
+}
+
+/* NAV */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.5rem 4rem;
+  background: linear-gradient(to bottom, rgba(10,10,10,0.97) 0%, transparent 100%);
+  transition: background 0.3s;
+}
+.nav.scrolled { background: rgba(10,10,10,0.97); }
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 2rem; color: var(--white);
+  letter-spacing: 2px; position: relative; z-index: 201;
+  text-decoration: none;
+}
+.nav-logo::after {
+  content: ''; position: absolute;
+  bottom: 2px; right: -4px;
+  width: 6px; height: 6px;
+  background: var(--red); border-radius: 50%;
+}
+
+/* DESKTOP NAV LINKS */
+.nav-links { list-style: none; display: flex; gap: 2.5rem; }
+.nav-links a {
+  color: var(--gray-light); text-decoration: none;
+  font-size: 0.8rem; font-weight: 500;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--white); }
+
+/* HAMBURGER BUTTON */
+.hamburger {
+  display: none;
+  flex-direction: column; justify-content: center; align-items: center;
+  gap: 5px; width: 40px; height: 40px;
+  background: none; border: none;
+  padding: 4px; z-index: 201; position: relative;
+}
+.hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: var(--white);
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.25s ease, width 0.3s ease;
+  transform-origin: center;
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; width: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* MOBILE MENU OVERLAY */
+.mobile-menu {
+  display: none;
+  position: fixed; inset: 0; z-index: 190;
+  background: var(--black);
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 0;
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+}
+.mobile-menu.open {
+  opacity: 1; transform: translateY(0);
+  pointer-events: all;
+}
+.mobile-menu::before {
+  content: 'JS';
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: 40vw;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.03);
+  pointer-events: none; user-select: none;
+}
+.mobile-menu a {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 14vw, 6rem);
+  color: var(--white);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  padding: 0.3rem 2rem;
+  position: relative;
+  transition: color 0.2s;
+  z-index: 1;
+}
+.mobile-menu a::after {
+  content: '';
+  position: absolute; left: 2rem; bottom: 0;
+  height: 2px; width: 0;
+  background: var(--red);
+  transition: width 0.3s ease;
+}
+.mobile-menu a:hover { color: var(--red); }
+.mobile-menu a:hover::after { width: calc(100% - 4rem); }
+.mobile-menu-footer {
+  position: absolute; bottom: 2rem;
+  font-size: 0.7rem; color: var(--gray-light);
+  letter-spacing: 0.15em; text-transform: uppercase;
+}
+
+/* HERO */
+.hero {
+  min-height: 100vh; display: flex; align-items: center;
+  padding: 8rem 4rem 4rem; position: relative; overflow: hidden; gap: 4rem;
+}
+.hero::before {
+  content: ''; position: absolute; top: -20%; right: -10%;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(200,16,46,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(to right, transparent, var(--gray-mid), transparent);
+}
+.hero-bg-text {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: clamp(10rem, 22vw, 22rem);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.04);
+  right: -2rem; top: 50%; transform: translateY(-50%);
+  pointer-events: none; letter-spacing: -0.02em; user-select: none;
+  animation: bgTextFloat 8s ease-in-out infinite;
+}
+@keyframes bgTextFloat {
+  0%, 100% { transform: translateY(-50%) translateX(0); }
+  50% { transform: translateY(-52%) translateX(-10px); }
+}
+.hero-content { flex: 1; position: relative; z-index: 2; }
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: rgba(200,16,46,0.1); border: 1px solid rgba(200,16,46,0.3);
+  color: var(--red); font-size: 0.75rem; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 0.4rem 1rem; border-radius: 100px; margin-bottom: 1.5rem;
+  animation: fadeUp 0.8s ease both;
+}
+.dot {
+  width: 6px; height: 6px; background: var(--red); border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+.hero-name {
+  display: flex; flex-direction: column;
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 12vw, 11rem);
+  line-height: 0.9; letter-spacing: 0.02em; margin-bottom: 1.2rem;
+}
+.name-line { display: block; animation: slideIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.name-line:nth-child(2) { animation-delay: 0.1s; }
+.name-line.accent { color: var(--red); }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.hero-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.4rem); font-weight: 300;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--white); margin-bottom: 0.5rem;
+  animation: fadeUp 1s ease 0.2s both;
+}
+.hero-desc {
+  font-size: 0.9rem; color: var(--gray-light);
+  letter-spacing: 0.05em; margin-bottom: 2.5rem;
+  animation: fadeUp 1s ease 0.3s both;
+}
+.hero-actions {
+  display: flex; align-items: center; gap: 1.2rem;
+  margin-bottom: 3rem; flex-wrap: wrap;
+  animation: fadeUp 1s ease 0.4s both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  text-decoration: none; font-family: var(--font-body);
+  font-size: 0.8rem; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 0.9rem 2rem; border-radius: 2px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative; overflow: hidden;
+}
+.btn svg { width: 16px; height: 16px; transition: transform 0.25s; }
+.btn:hover svg { transform: translateX(4px); }
+.btn-primary { background: var(--red); color: var(--white); border: 1px solid var(--red); }
+.btn-primary::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--red-dark); transform: scaleX(0);
+  transform-origin: left; transition: transform 0.3s ease;
+}
+.btn-primary:hover::before { transform: scaleX(1); }
+.btn-primary span, .btn-primary svg { position: relative; z-index: 1; }
+.btn-ghost { background: transparent; color: var(--gray-light); border: 1px solid var(--gray-mid); }
+.btn-ghost:hover { border-color: var(--white); color: var(--white); }
+.btn-large { padding: 1.1rem 2.5rem; font-size: 0.9rem; }
+
+.hero-stats {
+  display: flex; align-items: center; gap: 2rem;
+  animation: fadeUp 1s ease 0.5s both; flex-wrap: wrap;
+}
+.stat { display: flex; flex-direction: column; gap: 0.2rem; }
+.stat-num { font-family: var(--font-display); font-size: 2.2rem; color: var(--white); line-height: 1; }
+.stat-label { font-size: 0.7rem; color: var(--gray-light); text-transform: uppercase; letter-spacing: 0.1em; }
+.stat-divider { width: 1px; height: 40px; background: var(--gray-mid); }
+
+.hero-img-wrap {
+  position: relative; width: 360px; height: 400px;
+  flex-shrink: 0; z-index: 2;
+  animation: fadeUp 1s ease 0.3s both;
+}
+.img-ring {
+  position: absolute; border-radius: 50%; border: 1px solid;
+  animation: ringRotate 12s linear infinite;
+}
+.ring-1 { inset: -30px; border-color: rgba(200,16,46,0.2); }
+.ring-2 { inset: -60px; border-color: rgba(200,16,46,0.08); animation-duration: 18s; animation-direction: reverse; }
+@keyframes ringRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.img-placeholder {
+  width: 100%; height: 100%; background: var(--gray); border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 8rem;
+  color: rgba(255,255,255,0.05); position: relative; overflow: hidden;
+  border: 1px solid var(--gray-mid);
+}
+.img-placeholder::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 50%, rgba(200,16,46,0.08) 100%);
+}
+.img-badge {
+  position: absolute; bottom: -16px; right: -16px;
+  width: 80px; height: 80px; background: var(--black);
+  border: 2px solid var(--gray-mid); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; padding: 8px;
+}
+.img-badge img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0) invert(1); }
+
+.scroll-hint {
+  position: absolute; bottom: 2rem; left: 4rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  color: var(--gray-light); font-size: 0.65rem;
+  letter-spacing: 0.15em; text-transform: uppercase; z-index: 2;
+  animation: fadeUp 1s ease 1s both;
+}
+.scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--gray-light), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 1; transform: scaleY(1); }
+  50% { opacity: 0.4; transform: scaleY(0.6); }
+}
+
+/* SECTIONS */
+.section { padding: 8rem 4rem; position: relative; z-index: 1; }
+.section-label {
+  font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--red); font-weight: 500; margin-bottom: 1rem;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1; letter-spacing: 0.02em; margin-bottom: 3rem;
+}
+.section-title em { font-style: italic; color: var(--red); }
+
+/* ABOUT */
+.about { background: var(--gray); }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start; }
+.about-left .section-title { margin-bottom: 1.5rem; }
+.about-left p { color: var(--gray-light); line-height: 1.8; font-size: 0.95rem; margin-bottom: 1rem; }
+.about-right { display: flex; flex-direction: column; gap: 1rem; padding-top: 1rem; }
+.achievement-card {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1.2rem 1.5rem; background: var(--black);
+  border: 1px solid var(--gray-mid); border-radius: 2px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.achievement-card:hover { border-color: var(--red); transform: translateX(4px); }
+.ach-icon { font-size: 1.5rem; }
+.achievement-card strong { display: block; font-size: 0.9rem; font-weight: 500; color: var(--white); }
+.achievement-card span { font-size: 0.75rem; color: var(--gray-light); }
+
+/* TIMELINE */
+.experience { background: var(--black); }
+.timeline { display: flex; flex-direction: column; gap: 0; max-width: 900px; }
+.timeline-item {
+  display: grid; grid-template-columns: 140px 1fr;
+  gap: 2rem; padding: 2.5rem 0;
+  border-bottom: 1px solid var(--gray-mid);
+  position: relative; transition: background 0.2s;
+}
+.timeline-item::before {
+  content: ''; position: absolute;
+  left: 140px; top: 0; bottom: 0; width: 1px; background: var(--gray-mid);
+}
+.timeline-item:hover .tl-content { transform: translateX(8px); }
+.tl-year { font-family: var(--font-display); font-size: 1.1rem; color: var(--red); letter-spacing: 0.05em; padding-top: 0.2rem; }
+.tl-content { padding-left: 2rem; transition: transform 0.3s ease; }
+.tl-company { font-family: var(--font-display); font-size: 1.8rem; letter-spacing: 0.05em; color: var(--white); }
+.tl-role { font-size: 0.8rem; color: var(--red); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.8rem; font-weight: 500; }
+.tl-desc { color: var(--gray-light); font-size: 0.9rem; line-height: 1.7; margin-bottom: 1rem; }
+.tl-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tl-tags span {
+  font-size: 0.7rem; color: var(--gray-light); border: 1px solid var(--gray-mid);
+  padding: 0.2rem 0.7rem; border-radius: 100px; letter-spacing: 0.05em;
+}
+
+/* CONTACT */
+.contact { background: var(--gray); text-align: center; }
+.contact-inner { max-width: 600px; margin: 0 auto; }
+.contact-title { margin-bottom: 1rem; }
+.contact-sub { color: var(--gray-light); margin-bottom: 2.5rem; font-size: 1rem; }
+
+/* FOOTER */
+.footer {
+  background: var(--black); border-top: 1px solid var(--gray-mid);
+  padding: 2rem 4rem; display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.75rem; color: var(--gray-light); letter-spacing: 0.05em;
+}
+
+/* =====================
+   MOBILE RESPONSIVE
+   ===================== */
+@media (max-width: 768px) {
+  /* Nav */
+  .nav { padding: 1.2rem 1.5rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .mobile-menu { display: flex; }
+
+  /* Hero */
+  .hero {
+    flex-direction: column; padding: 7rem 1.5rem 5rem;
+    text-align: center; gap: 3rem;
+  }
+  .hero::before { width: 300px; height: 300px; }
+  .hero-bg-text { display: none; }
+  .hero-tag { margin: 0 auto 1.5rem; }
+  .hero-name { font-size: clamp(4rem, 20vw, 7rem); align-items: center; }
+  .hero-actions { justify-content: center; }
+  .hero-stats { justify-content: center; gap: 1.5rem; }
+  .scroll-hint { display: none; }
+
+  /* Hero image */
+  .hero-img-wrap { width: 220px; height: 260px; }
+  .ring-1 { inset: -20px; }
+  .ring-2 { inset: -40px; }
+  .img-badge { width: 60px; height: 60px; bottom: -10px; right: -10px; }
+
+  /* Sections */
+  .section { padding: 5rem 1.5rem; }
+  .section-title { margin-bottom: 2rem; }
+
+  /* About */
+  .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+
+  /* Timeline */
+  .timeline-item {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .timeline-item::before { display: none; }
+  .tl-year { font-size: 0.9rem; }
+  .tl-content { padding-left: 0; }
+  .tl-company { font-size: 1.4rem; }
+
+  /* Footer */
+  .footer { flex-direction: column; gap: 0.5rem; text-align: center; padding: 1.5rem; }
+}
+
+@media (max-width: 480px) {
+  .hero-name { font-size: clamp(3.5rem, 22vw, 6rem); }
+  .btn { padding: 0.8rem 1.5rem; font-size: 0.75rem; }
+  .hero-actions { gap: 0.8rem; }
+  .stat-num { font-size: 1.8rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <a href="#home" class="nav-logo">JS</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" class="mobile-link">About</a>
+  <a href="#experience" class="mobile-link">Experience</a>
+  <a href="#contact" class="mobile-link">Contact</a>
+  <div class="mobile-menu-footer">Jack Stein · Campus Coaches</div>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-text">STEIN</div>
+  <div class="hero-content">
+    <div class="hero-tag"><span class="dot"></span>Available for Opportunities</div>
+    <h1 class="hero-name">
+      <span class="name-line">JACK</span>
+      <span class="name-line accent">STEIN</span>
+    </h1>
+    <p class="hero-subtitle">Founder, Campus Coaches</p>
+    <p class="hero-desc">TCU Football Coach · Sports Marketing · Entrepreneur</p>
+    <div class="hero-actions">
+      <a href="#experience" class="btn btn-primary">
+        <span>See My Work</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">3+</span><span class="stat-label">Years Coaching</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">3.6</span><span class="stat-label">GPA at TCU</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">∞</span><span class="stat-label">Ambition</span></div>
+    </div>
+  </div>
+  <div class="hero-img-wrap">
+    <div class="img-ring ring-1"></div>
+    <div class="img-ring ring-2"></div>
+    <div class="img-placeholder"><span>JS</span></div>
+    <div class="img-badge">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/TCU_Horned_Frogs_logo.svg/200px-TCU_Horned_Frogs_logo.svg.png" alt="TCU" />
+    </div>
+  </div>
+  <div class="scroll-hint"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- ABOUT -->
+<section class="section about" id="about">
+  <div class="section-label">01 — About</div>
+  <div class="about-grid">
+    <div class="about-left">
+      <h2 class="section-title">Built on the<br><em>Field & Boardroom</em></h2>
+      <p>Management student at TCU with a 3.6 GPA, Fiesta Bowl Champion, and founder of Campus Coaches. I've spent years at the intersection of elite athletics and business — coaching special teams at a Power 5 program, interning at Wasserman, and building my own company from scratch.</p>
+      <p>I don't just understand sports. I understand what it takes to compete at the highest level — and how to translate that into results off the field.</p>
+    </div>
+    <div class="about-right">
+      <div class="achievement-card"><div class="ach-icon">🏆</div><div><strong>Fiesta Bowl Champion</strong><span>TCU Horned Frogs Football</span></div></div>
+      <div class="achievement-card"><div class="ach-icon">🎓</div><div><strong>Dean's List</strong><span>Spring '22, Spring '24, Fall '24</span></div></div>
+      <div class="achievement-card"><div class="ach-icon">🚀</div><div><strong>Founder</strong><span>Campus Coaches</span></div></div>
+      <div class="achievement-card"><div class="ach-icon">📊</div><div><strong>Microsoft Certified</strong><span>Excel & PowerPoint</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="section experience" id="experience">
+  <div class="section-label">02 — Experience</div>
+  <h2 class="section-title">Where I've <em>Competed</em></h2>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="tl-year">2022–Present</div>
+      <div class="tl-content">
+        <div class="tl-company">TCU Football</div>
+        <div class="tl-role">Special Teams Assistant Coach</div>
+        <p class="tl-desc">Compile scouting reports, manage scout teams, serve on in-game substitution staff, and support recruiting for one of college football's top programs.</p>
+        <div class="tl-tags"><span>Coaching</span><span>Scouting</span><span>Recruiting</span></div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-year">2023</div>
+      <div class="tl-content">
+        <div class="tl-company">Wasserman</div>
+        <div class="tl-role">Football Marketing Intern</div>
+        <p class="tl-desc">Pursued marketing deals for NFL clients, coordinated logistics for youth camps at one of the world's leading sports agencies.</p>
+        <div class="tl-tags"><span>Sports Marketing</span><span>NFL</span><span>Deals</span></div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-year">2021</div>
+      <div class="tl-content">
+        <div class="tl-company">Rep1 Sports Agency</div>
+        <div class="tl-role">Assistant to the CEO Intern</div>
+        <p class="tl-desc">Created a proprietary special teams scoring index to identify top NFL prospects. Handled marketing, data, and recruiting projects directly for the CEO.</p>
+        <div class="tl-tags"><span>Analytics</span><span>Agency</span><span>Strategy</span></div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-year">2021</div>
+      <div class="tl-content">
+        <div class="tl-company">Golden West College</div>
+        <div class="tl-role">Football Specialist Coach</div>
+        <p class="tl-desc">Coached team to an 11-1 season and SoCal Runner Up finish. Designed drills and coaching techniques for specialists.</p>
+        <div class="tl-tags"><span>Coaching</span><span>11-1 Record</span><span>SoCal Runner Up</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section contact" id="contact">
+  <div class="section-label">03 — Contact</div>
+  <div class="contact-inner">
+    <h2 class="section-title contact-title">Let's <em>Connect</em></h2>
+    <p class="contact-sub">Interested in working together or learning more about Campus Coaches?</p>
+    <a href="mailto:jack@campuscoaches.com" class="btn btn-primary btn-large">
+      <span>Send a Message</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <span>© 2025 Jack Stein</span>
+  <span>Founder · Coach · Competitor</span>
+</footer>
+
+<script>
+// Custom cursor
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+if (window.matchMedia('(hover: hover)').matches) {
+  document.addEventListener('mousemove', (e) => {
+    dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px';
+    ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      ring.style.transform = 'translate(-50%, -50%) scale(1.8)';
+      ring.style.borderColor = 'rgba(200,16,46,0.8)';
+      dot.style.transform = 'translate(-50%, -50%) scale(0.5)';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.transform = 'translate(-50%, -50%) scale(1)';
+      ring.style.borderColor = 'rgba(200,16,46,0.5)';
+      dot.style.transform = 'translate(-50%, -50%) scale(1)';
+    });
+  });
+}
+
+// Hamburger menu
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+let menuOpen = false;
+
+function toggleMenu(open) {
+  menuOpen = open;
+  hamburger.classList.toggle('open', open);
+  mobileMenu.classList.toggle('open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+
+hamburger.addEventListener('click', () => toggleMenu(!menuOpen));
+
+// Close menu on link click
+document.querySelectorAll('.mobile-link').forEach(link => {
+  link.addEventListener('click', () => toggleMenu(false));
+});
+
+// Staggered menu link animation
+const mobileLinks = document.querySelectorAll('.mobile-link');
+mobileMenu.addEventListener('transitionend', () => {
+  if (menuOpen) {
+    mobileLinks.forEach((link, i) => {
+      link.style.opacity = '0';
+      link.style.transform = 'translateY(20px)';
+      link.style.transition = `opacity 0.3s ease ${i * 0.07}s, transform 0.3s ease ${i * 0.07}s`;
+      requestAnimationFrame(() => {
+        link.style.opacity = '1';
+        link.style.transform = 'translateY(0)';
+      });
+    });
+  }
+});
+
+// Nav scroll background
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Scroll-triggered fade-in
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.timeline-item, .achievement-card, .about-left p').forEach((el, i) => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(30px)';
+  el.style.transition = `opacity 0.7s ease ${i * 0.05}s, transform 0.7s ease ${i * 0.05}s`;
+  observer.observe(el);
+});
+
+// Parallax bg text
+const bgText = document.querySelector('.hero-bg-text');
+window.addEventListener('scroll', () => {
+  if (bgText) bgText.style.transform = `translateY(calc(-50% + ${window.scrollY * 0.15}px))`;
+});
+
+// Hero image tilt (desktop only)
+const imgWrap = document.querySelector('.hero-img-wrap');
+if (imgWrap && window.matchMedia('(hover: hover)').matches) {
+  imgWrap.addEventListener('mousemove', (e) => {
+    const rect = imgWrap.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    imgWrap.style.transform = `perspective(600px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
+    imgWrap.style.transition = 'transform 0.1s ease';
+  });
+  imgWrap.addEventListener('mouseleave', () => {
+    imgWrap.style.transform = 'perspective(600px) rotateY(0) rotateX(0)';
+    imgWrap.style.transition = 'transform 0.5s ease';
+  });
+}
+</script>
+</body>
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
